@@ -1,0 +1,214 @@
+Build a full AI chatbot platform called **Zeek** for the Namibian University of Science and Technology (NUST). Zeek must answer student, applicant, and visitor questions based on official NUST website content, support subscriptions, and have admin/user systems.
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+🎓 Chatbot Features:
+
+1. Create a chatbot interface on the homepage.
+2. Capture user input into variable `user_question`.
+3. Use a hosted AI backend to process questions. 
+   - POST request to: https://your-deployed-backend-url.com/ask-zeek
+   - Body: `{ "question": "{{user_question}}" }`
+   - Display the returned `response.answer` in chat.
+
+Backend will:
+- Scrape NUST pages regularly (admission, academics, contacts)
+- Chunk and embed content via OpenAI embeddings
+- Store embeddings in a FAISS vector DB
+- Use Retrieval-Augmented GPT-4o to return accurate answers
+
+Prompt format used by backend:
+
+"You are Zeek, a helpful assistant for NUST. Use this website info to answer. If unknown, say: 'I'm not sure about that, but you can check the NUST website or contact the university.'
+
+University Info: {retrieved_chunks}
+User Question: {user_question}
+Answer as Zeek:"
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+🧠 OpenAI Integration:
+
+- Use `https://api.openai.com/v1/chat/completions`
+- Method: POST
+- Headers:
+  - Authorization: `Bearer sk-XXXXXXX` (add user’s OpenAI API key)
+  - Content-Type: `application/json`
+- Model: `gpt-4o-mini`
+- Temperature: 0.2
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+📩 Contact Page:
+
+- Add contact form with fields: name, email, message
+- On submit, send email using SendGrid:
+  - Endpoint: `https://api.sendgrid.com/v3/mail/send`
+  - Method: POST
+  - Headers:
+    - Authorization: `Bearer YOUR_SENDGRID_API_KEY`
+    - Content-Type: `application/json`
+  - Body:
+```json
+{
+  "personalizations": [{
+    "to": [
+      { "email": "ssnarib@outlook.com" },
+      { "email": "netuwete@gmail.com" }
+    ],
+    "subject": "New Contact Message from Zeek"
+  }],
+  "from": { "email": "zeekbot@yourdomain.com" },
+  "content": [{
+    "type": "text/plain",
+    "value": "Name: {{name}}\nEmail: {{email}}\nMessage: {{message}}"
+  }]
+}
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+💳 Payments (Stripe or Paystack):
+
+Stripe (for global use):
+
+Endpoint: https://api.stripe.com/v1/checkout/sessions
+
+Method: POST
+
+Headers:
+
+Authorization: Bearer YOUR_STRIPE_SECRET_KEY
+
+Content-Type: application/x-www-form-urlencoded
+
+Body (form-data):
+
+makefile
+Copy
+Edit
+payment_method_types[]=card
+line_items[0][price_data][currency]=nad
+line_items[0][price_data][unit_amount]=30000
+line_items[0][price_data][product_data][name]=Zeek Premium Access
+mode=payment
+success_url=https://yourdomain.com/success
+cancel_url=https://yourdomain.com/cancel
+Paystack (for Africa):
+
+Endpoint: https://api.paystack.co/transaction/initialize
+
+Headers:
+
+Authorization: Bearer YOUR_PAYSTACK_SECRET_KEY
+
+Content-Type: application/json
+
+Body:
+
+json
+Copy
+Edit
+{
+  "email": "{{user_email}}",
+  "amount": "30000",
+  "callback_url": "https://yourdomain.com/payment-confirmed"
+}
+Payment proof option: allow user to upload receipt if using bank:
+
+Bank: FNB Namibia
+
+Account Name: Zeek AI Services
+
+Account Number: [insert number]
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+🔐 Admin Panel:
+
+Create admin login page
+
+Admin 1: Username: Zeek, Password: Esegel10
+
+Admin 2: Username: Etu, Password: 12345@
+
+Admin features:
+
+View user questions
+
+View/manage users
+
+View payment confirmations
+
+Reset passwords via email (trigger SendGrid password reset email)
+
+Update NUST info manually
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+👤 User Panel:
+
+Register/login/logout flow
+
+Users can:
+
+Ask Zeek questions
+
+Subscribe to premium access
+
+View payment status
+
+Reset their password via email
+
+Buy or license the Zeek system
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+📦 System Tech Stack:
+
+Use Bolt.io workflows for all logic
+
+External endpoints:
+
+OpenAI for GPT
+
+SendGrid for email
+
+Stripe or Paystack for payments
+
+Your hosted backend at /ask-zeek for real-time answers
+
+Mobile-first interface, minimalistic and fast
+
+–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+
+🛠 Final Notes:
+
+Make all parts work together: chatbot → backend → GPT → display
+
+Auto-update NUST info weekly
+
+Fully ready for launch after filling in API keys
+
+Let’s build the full version of Zeek.
+
+yaml
+Copy
+Edit
+
+---
+
+### ✅ After You Paste This:
+Bolt will begin building:
+- Chatbot interface
+- API calls to GPT + backend
+- Admin & user dashboards
+- Contact & payment pages
+- Email + password reset flows
+
+---
+
+### Next Steps:
+
+✅ You’ll need to:
+- Paste in your OpenAI API key  
+- Set up a SendGrid + Stripe/Paystack account (free)  
+- Deploy the backend for `/ask-zeek` (I can help you do that if you say so)
